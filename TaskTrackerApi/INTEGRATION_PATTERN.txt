@@ -1,0 +1,36 @@
+Integration Pattern for NotificationService
+
+Question: If we need a NotificationService that sends emails when OnTaskCompleted 
+event is triggered, which integration pattern should we use?
+
+Answer:
+
+I would choose an ASYNCHRONOUS integration pattern using a message broker like RabbitMQ.
+
+Why?
+
+1. Decoupling: The Task Service doesn't need to wait for email delivery. If the email 
+   server is slow or down, it won't block task completion.
+
+2. Reliability: Messages can be persisted in the queue. If the notification service 
+   crashes, messages won't be lost.
+
+3. Scalability: We can add multiple notification service instances to process emails 
+   in parallel without changing the Task Service.
+
+4. Performance: Task completion responds immediately to the user. Email sending happens 
+   in the background.
+
+Implementation approach:
+
+- Task Service publishes a "TaskCompleted" message to RabbitMQ when CompleteTask() is called
+- NotificationService subscribes to this queue and sends emails asynchronously
+- If email fails, we can implement retry logic or dead-letter queues
+
+Alternative: We could use HTTP/REST for synchronous communication, but this creates 
+tight coupling and the Task Service would wait for email delivery, which is not ideal 
+for user experience.
+
+Technologies:
+- Primary: RabbitMQ (message broker)
+- Alternative: Azure Service Bus, AWS SQS, or Kafka for larger scale
